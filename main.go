@@ -16,7 +16,7 @@ const (
 func generateRandomElements(size int) []int {
 	// ваш код здесь
 	if size <= 0 {
-		return []int{}
+		return nil
 	}
 	slice := make([]int, size)
 	seed := rand.New(rand.NewSource(time.Now().UnixNano()))
@@ -44,19 +44,31 @@ func maximum(data []int) int {
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
 	// ваш код здесь
-	if len(data) == 0 || CHUNKS <= 0 {
+	if len(data) == 0 {
 		return 0
 	}
 	var wg sync.WaitGroup
 	maxSlice := make([]int, CHUNKS)
 	step := len(data) / CHUNKS
+	remainder := len(data) % CHUNKS
+	counter := 0
+
 	for i := 0; i < CHUNKS; i++ {
+		start := i*step + counter
+		end := start + step
+
+		if i < remainder {
+			end++
+			counter++
+		}
+		currentSlice := data[start:end]
+
 		wg.Add(1)
-		go func(i int) {
+		go func(slice []int, i int) {
 			defer wg.Done()
-			max := maximum(data[i*step : (i+1)*step])
+			max := maximum(slice)
 			maxSlice[i] = max
-		}(i)
+		}(currentSlice, i)
 	}
 	wg.Wait()
 	return maximum(maxSlice)
